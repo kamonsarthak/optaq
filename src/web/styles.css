@@ -1,0 +1,196 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  color-scheme: light;
+  --canvas: #f6f5f2;
+  --card: #ffffff;
+  --sunken: #f0eeea;
+  --line: #e5e2dc;
+  --ink: #1b1922;
+  --soft: #66626f;
+  --brand: #7a2cff;
+  --brand-ink: #6a1cf0;
+  --brand-wash: #f1eaff;
+  --coral: #ff6a55;
+  --coral-ink: #c23a26;
+  --coral-wash: #ffece8;
+  --lime: #8fce1f;
+  --lime-ink: #4b7a00;
+  --lime-wash: #eff8da;
+  --sky: #2fa8f5;
+  --sky-ink: #0b6fb3;
+  --sky-wash: #e4f3fe;
+  --lift: 0 1px 2px rgb(27 25 34 / 0.04), 0 4px 16px -8px rgb(27 25 34 / 0.08);
+}
+
+.dark {
+  color-scheme: dark;
+  --canvas: #131217;
+  --card: #1d1b23;
+  --sunken: #26242d;
+  --line: #322f3b;
+  --ink: #f4f2f8;
+  --soft: #a5a0b0;
+  --brand: #8546ff;
+  --brand-ink: #b794ff;
+  --brand-wash: #2c2142;
+  --coral-ink: #ff9a8a;
+  --coral-wash: #3b2422;
+  --lime-ink: #b9e561;
+  --lime-wash: #2a331a;
+  --sky-ink: #7ccaff;
+  --sky-wash: #1b2d3b;
+  --lift: 0 1px 2px rgb(0 0 0 / 0.3);
+}
+
+@theme inline {
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --color-canvas: var(--canvas);
+  --color-card: var(--card);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-wash: var(--brand-wash);
+  --color-coral: var(--coral);
+  --color-coral-ink: var(--coral-ink);
+  --color-coral-wash: var(--coral-wash);
+  --color-lime: var(--lime);
+  --color-lime-ink: var(--lime-ink);
+  --color-lime-wash: var(--lime-wash);
+  --color-sky: var(--sky);
+  --color-sky-ink: var(--sky-ink);
+  --color-sky-wash: var(--sky-wash);
+  --shadow-lift: var(--lift);
+}
+
+@layer base {
+  html {
+    background: var(--canvas);
+    color: var(--ink);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    font-family: var(--font-sans);
+    font-feature-settings: 'cv11', 'ss03';
+    -webkit-font-smoothing: antialiased;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button,
+  [role='button'] {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--brand) 25%, transparent);
+  }
+}
+
+@utility card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: var(--lift);
+}
+
+@utility press {
+  transition:
+    transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    background-color 160ms,
+    border-color 160ms,
+    color 160ms,
+    opacity 160ms;
+  &:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+}
+
+/* A new card opens its own space, pushing the others down, then fades in. */
+.arrive {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+.arrive > * {
+  min-height: 0;
+  min-width: 0;
+}
+.arrive[data-fresh] {
+  animation: open-up 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.arrive[data-fresh] > * {
+  animation: slide-in 380ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes open-up {
+  from {
+    grid-template-rows: 0fr;
+  }
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(-14px) scale(0.985);
+  }
+}
+
+.fade {
+  animation: fade 180ms ease-out;
+}
+.pop {
+  animation: pop 240ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.97);
+  }
+}
+
+.tick circle {
+  transform-origin: center;
+  animation: tick-disc 320ms cubic-bezier(0.2, 0.9, 0.3, 1.4);
+}
+.tick path {
+  stroke-dasharray: 14;
+  animation: tick-draw 260ms 160ms ease-out backwards;
+}
+@keyframes tick-disc {
+  from {
+    transform: scale(0);
+  }
+}
+@keyframes tick-draw {
+  from {
+    stroke-dashoffset: 14;
+  }
+}
+
+/* Only a tick that was just earned gets drawn. Older ones are simply there. */
+.arrive:not([data-fresh]) .tick * {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 1ms !important;
+  }
+}
